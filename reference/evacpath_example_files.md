@@ -17,10 +17,10 @@ inundation raster.
 
 ``` r
 evacpath_example_files()
-#>                                                                                      dem 
-#>                      "/tmp/RtmpzMEjL3/temp_libpath346617d464f3/evacpath/extdata/dem.tif" 
-#>                                                                                    roads 
-#>                     "/tmp/RtmpzMEjL3/temp_libpath346617d464f3/evacpath/extdata/rds.gpkg" 
-#>                                                                               inundation 
-#> "/tmp/RtmpzMEjL3/temp_libpath346617d464f3/evacpath/extdata/tsunami_inundation_depth.tif" 
+#>                                                                                     dem 
+#>                      "/tmp/RtmpAHKoDc/temp_libpath3271b335298/evacpath/extdata/dem.tif" 
+#>                                                                                   roads 
+#>                     "/tmp/RtmpAHKoDc/temp_libpath3271b335298/evacpath/extdata/rds.gpkg" 
+#>                                                                              inundation 
+#> "/tmp/RtmpAHKoDc/temp_libpath3271b335298/evacpath/extdata/tsunami_inundation_depth.tif" 
 ```

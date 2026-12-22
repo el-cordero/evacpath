@@ -12,7 +12,9 @@ workflow](https://el-cordero.github.io/evacpath/articles/tsunami-workflow.md)
 [Browse
 functions](https://el-cordero.github.io/evacpath/reference/index.md)
 
-Install from CRAN with `install.packages("evacpath")`
+Install the development version, which this site documents, with
+`remotes::install_github("el-cordero/evacpath")`. Version 0.2.0 reaches
+CRAN in January 2027.
 
 ![Map of a coastal town colored by modeled walking time to the nearest
 safety exit, from under 5 minutes near exits to over 20 minutes in the
@@ -55,7 +57,7 @@ you can inspect or replace it.
 
 ``` r
 
-install.packages("evacpath")
+remotes::install_github("el-cordero/evacpath")
 library(evacpath)
 
 result <- evacpath_example_result(max_origins = 40, max_destinations = 12)
