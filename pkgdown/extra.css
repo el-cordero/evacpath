@@ -190,3 +190,7 @@ footer { border-top: 1px solid var(--ep-rule); color: var(--ep-muted); font-size
 
 /* The first reference section already starts with a rule. */
 .template-reference-index .page-header { border-bottom: 0; margin-bottom: 0.4rem; }
+
+/* Version badges in the home sidebar */
+aside .section p img { display: inline-block; margin: 0 0.3rem 0.3rem 0; }
+aside .section pre { font-size: 0.78rem; }
