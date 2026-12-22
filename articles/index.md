@@ -1,11 +1,11 @@
 # Articles
 
-### Examples
+### Learn the workflow
 
-- [Example
-  workflow](https://el-cordero.github.io/evacpath/articles/examples.md):
+- [Get started with
+  evacpath](https://el-cordero.github.io/evacpath/articles/get-started.md):
 
-  Inspect packaged inputs, modeled time outputs, and scenario summaries.
+  Run a compact road-constrained evacuation model with packaged data.
 
 - [Tsunami evacuation
   workflow](https://el-cordero.github.io/evacpath/articles/tsunami-workflow.md):
@@ -19,24 +19,26 @@
   Adapt the workflow to local hazard, road, elevation, and planning
   inputs.
 
-- [Evacuation workflow: function-by-function
-  diagnostics](https://el-cordero.github.io/evacpath/articles/diagnostic-example.md):
+- [Example
+  workflow](https://el-cordero.github.io/evacpath/articles/examples.md):
 
-  Inspect each preparation and routing step before interpreting a model
-  result.
+  Inspect packaged inputs, modeled time outputs, and scenario summaries.
 
-### Guides
-
-- [Get started with
-  evacpath](https://el-cordero.github.io/evacpath/articles/get-started.md):
-
-  Run a compact road-constrained evacuation model with packaged data.
+### Understand the model
 
 - [Modeling
   assumptions](https://el-cordero.github.io/evacpath/articles/modeling-assumptions.md):
 
   Review coordinate systems, routing settings, and interpretation
   limits.
+
+- [Evacuation workflow: function-by-function
+  diagnostics](https://el-cordero.github.io/evacpath/articles/diagnostic-example.md):
+
+  Inspect each preparation and routing step before interpreting a model
+  result.
+
+### Plan with the results
 
 - [Scenario
   comparison](https://el-cordero.github.io/evacpath/articles/scenario-comparison.md):

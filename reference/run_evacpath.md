@@ -38,12 +38,14 @@ run_evacpath(
   lcp_neighbours = 16,
   lcp_crit_slope = 12,
   lcp_max_slope = NULL,
+  lcp_block_gap_jumps = TRUE,
   lcp_args = list(),
   clip_mode = c("hazard", "road_hazard", "hazard_plus_roads", "none"),
   progress = FALSE,
   progress_every = 1L,
   lcp_check_locations = FALSE,
-  keep_routes = FALSE
+  keep_routes = FALSE,
+  time_method = c("slope_adjusted", "constant_speed")
 )
 ```
 
@@ -164,9 +166,9 @@ run_evacpath(
 
 - walking_speed_mps:
 
-  Walking speed in meters per second. This controls conversion of
-  modeled route distances into evacuation times. It does not change
-  route geometry.
+  Walking speed in meters per second on level ground. With
+  `time_method = "slope_adjusted"`, slope speeds the walker up or slows
+  them down from this speed along each route.
 
 - lcp_cost_function:
 
@@ -190,6 +192,14 @@ run_evacpath(
 
   Optional numeric maximum traversable slope passed to
   [`leastcostpath::create_slope_cs()`](https://rdrr.io/pkg/leastcostpath/man/create_slope_cs.html).
+
+- lcp_block_gap_jumps:
+
+  Logical passed to
+  [`make_conductance_surface()`](https://el-cordero.github.io/evacpath/reference/make_conductance_surface.md)
+  as `block_gap_jumps`. Keep `TRUE` so routes cannot jump between
+  unconnected roads; set `FALSE` only to reproduce results from before
+  0.2.0.
 
 - lcp_args:
 
@@ -225,6 +235,16 @@ run_evacpath(
   Logical. If `TRUE`, retain the selected least-cost route for each
   reachable origin in `result$routes`. The default is `FALSE` to avoid
   the additional memory cost.
+
+- time_method:
+
+  How walking time is calculated and which exit is chosen.
+  `"slope_adjusted"` (default) picks the exit with the shortest walking
+  time and lets slope change walking speed along the route.
+  `"constant_speed"` picks the exit with the shortest route and divides
+  its length by `walking_speed_mps`, which reproduces evacpath before
+  0.2.0. See
+  [`calc_min_distance_to_safety()`](https://el-cordero.github.io/evacpath/reference/calc_min_distance_to_safety.md).
 
 ## Value
 
@@ -263,7 +283,6 @@ result <- run_evacpath(
 )
 #> calculating slope...
 #> Applying tobler cost function
-#> 1 least-cost paths could not be calculated from origin to destination as these share the same location
 result
 #> <evacpath_result>
 #> Outputs:
@@ -274,6 +293,6 @@ result
 #>   - evac_grid
 #>   - escape_points
 #>   - road_points
-#>   - distance_points
+#>   - distance_points (time method: slope_adjusted)
 #>   - evac_polygons / time_grid
 ```

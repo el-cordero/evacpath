@@ -15,6 +15,7 @@ make_conductance_surface(
   lcp_neighbours = 16,
   lcp_crit_slope = 12,
   lcp_max_slope = NULL,
+  block_gap_jumps = TRUE,
   ...
 )
 ```
@@ -58,6 +59,16 @@ make_conductance_surface(
 
   Optional numeric maximum slope passed to
   [`leastcostpath::create_slope_cs()`](https://rdrr.io/pkg/leastcostpath/man/create_slope_cs.html).
+
+- block_gap_jumps:
+
+  Logical. With 16, 32 or 48 neighbours, `leastcostpath` connects cells
+  two or more cells apart in a single step. Such a step can cross a gap
+  of untraversable cells, for example from one road to an unconnected
+  parallel road across a canal or a row of buildings. When `TRUE`
+  (default), steps whose straight line crosses a row or column of cells
+  that are all untraversable are removed. Steps that only clip a corner
+  are kept.
 
 - ...:
 

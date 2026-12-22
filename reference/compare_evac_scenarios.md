@@ -65,18 +65,19 @@ comparison <- compare_evac_scenarios(
 )
 #> calculating slope...
 #> Applying tobler cost function
-#> 1 least-cost paths could not be calculated from origin to destination as these share the same location
 #> calculating slope...
 #> Applying tobler cost function
-#> 1 least-cost paths could not be calculated from origin to destination as these share the same location
 comparison$summary
 #>   scenario n_origins n_destinations min_evac_time median_evac_time
-#> 1 baseline         1              2    0.06830601       0.06830601
-#> 2   slower         1              2    0.09259259       0.09259259
+#> 1 baseline         1              2             0                0
+#> 2   slower         1              2             0                0
 #>   mean_evac_time max_evac_time pct_over_10_min pct_over_15_min pct_over_20_min
-#> 1     0.06830601    0.06830601               0               0               0
-#> 2     0.09259259    0.09259259               0               0               0
-#>   pct_over_30_min lcp_cost_function lcp_neighbours walking_speed_mps
-#> 1               0            tobler             16              1.22
-#> 2               0            tobler             16              0.90
+#> 1              0             0               0               0               0
+#> 2              0             0               0               0               0
+#>   pct_over_30_min    time_method lcp_cost_function lcp_neighbours
+#> 1               0 slope_adjusted            tobler             16
+#> 2               0 slope_adjusted            tobler             16
+#>   walking_speed_mps
+#> 1              1.22
+#> 2              0.90
 ```

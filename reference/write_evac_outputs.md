@@ -11,8 +11,11 @@ write_evac_outputs(
   result,
   output_dir,
   prefix = "evacpath",
-  overwrite = TRUE,
-  include_inputs = FALSE
+  overwrite = FALSE,
+  include_inputs = FALSE,
+  write_manifest = TRUE,
+  write_metadata = TRUE,
+  write_summary = TRUE
 )
 ```
 
@@ -33,11 +36,24 @@ write_evac_outputs(
 
 - overwrite:
 
-  Logical. Overwrite existing files.
+  Logical. Overwrite existing files. Defaults to `FALSE` to prevent
+  accidental replacement of a prior modeled output set.
 
 - include_inputs:
 
   Logical. Also write projected input layers.
+
+- write_manifest:
+
+  Logical. Write a CSV inventory of outputs.
+
+- write_metadata:
+
+  Logical. Write a plain-text reproducibility record.
+
+- write_summary:
+
+  Logical. Write the compact result summary as CSV.
 
 ## Value
 
@@ -66,7 +82,6 @@ result <- run_evacpath(
 )
 #> calculating slope...
 #> Applying tobler cost function
-#> 1 least-cost paths could not be calculated from origin to destination as these share the same location
 out_dir <- file.path(tempdir(), "evacpath-example")
 paths <- write_evac_outputs(result, output_dir = out_dir, prefix = "example")
 unlink(out_dir, recursive = TRUE)

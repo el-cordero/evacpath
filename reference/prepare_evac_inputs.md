@@ -32,7 +32,8 @@ prepare_evac_inputs(
 
 - target_crs:
 
-  Optional projected CRS in meters.
+  Optional projected CRS in meters. Inputs must end up in one projected
+  CRS in meters; supply `target_crs` when they do not.
 
 - hazard_as_polygon:
 

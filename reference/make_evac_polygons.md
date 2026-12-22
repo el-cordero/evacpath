@@ -1,8 +1,11 @@
 # Create evacuation-distance and evacuation-time polygons
 
-Creates Voronoi polygons from least-cost distance points, converts
-distance to travel time, and optionally clips the output to an inundated
-road/study mask.
+Creates Voronoi polygons from least-cost distance points and optionally
+clips the output to an inundated road/study mask. Each polygon takes the
+time of its point: the routed `time_min` when the points come from
+[`calc_min_distance_to_safety()`](https://el-cordero.github.io/evacpath/reference/calc_min_distance_to_safety.md),
+otherwise `distance` divided by `walking_speed_mps`. Polygons around
+origins that could not reach an exit have no time (`NA`).
 
 ## Usage
 
@@ -30,7 +33,8 @@ make_evac_polygons(
 
 - walking_speed_mps:
 
-  Walking speed in meters per second.
+  Walking speed in meters per second, used only when `distance_points`
+  has no `time_min` column.
 
 - region_name:
 

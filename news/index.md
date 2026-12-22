@@ -2,6 +2,67 @@
 
 ## evacpath 0.2.0
 
+### Routing fixes (these change modeled times)
+
+- Walking time now accounts for slope. Each route is timed step by step
+  at `walking_speed_mps` multiplied by the cost function’s speed on that
+  step’s slope relative to level ground, and the exit with the shortest
+  walking time is chosen. Earlier versions chose the exit with the
+  shortest route length and divided that length by `walking_speed_mps`,
+  so slope never affected time and an uphill exit could be chosen over a
+  faster one. On the packaged example 393 of 400 origins take longer
+  (median 5.35 to 6.23 minutes). Use `time_method = "constant_speed"` in
+  [`run_evacpath()`](https://el-cordero.github.io/evacpath/reference/run_evacpath.md)
+  or
+  [`calc_min_distance_to_safety()`](https://el-cordero.github.io/evacpath/reference/calc_min_distance_to_safety.md)
+  to reproduce the old calculation.
+- Origins that cannot reach any exit are no longer dropped without
+  notice. They stay in `distance_points` with `reachable = FALSE` and no
+  time, are always listed in `result$unreachable_origins` (not only with
+  `keep_routes = TRUE`), appear as `NA` polygons in the time map, and
+  trigger a warning. Previously the map filled their area with
+  neighbouring origins’ times.
+- An origin in the same cell as an exit now has a time of zero; it was
+  previously treated as unreachable from that exit and routed to another
+  one.
+- With 16, 32 or 48 neighbours, routing steps that jump across a row of
+  untraversable cells, for example from one road to an unconnected
+  parallel road, are removed
+  (`make_conductance_surface(block_gap_jumps = TRUE)`,
+  `run_evacpath(lcp_block_gap_jumps = TRUE)`). On the packaged example
+  99 of 400 old routes used such a jump.
+- [`find_escape_points()`](https://el-cordero.github.io/evacpath/reference/find_escape_points.md)
+  returns each exit location once.
+- [`prepare_evac_inputs()`](https://el-cordero.github.io/evacpath/reference/prepare_evac_inputs.md)
+  and
+  [`run_evacpath()`](https://el-cordero.github.io/evacpath/reference/run_evacpath.md)
+  now stop when inputs do not share one projected CRS in meters, instead
+  of routing in degrees or mixed CRSs.
+- `distance_points` gains `origin_id`, `destination_id`, `reachable`,
+  `time_min`, `time_constant_min`, `time_slope_adjusted_min` and
+  `time_method`; summaries, scenario comparisons and written metadata
+  report the time method.
+
+### Other changes
+
+- Fixed `write_evac_outputs(overwrite = FALSE)`: the guard now checks
+  every planned spatial layer, not only the manifest, summary and
+  metadata files, and names the files that already exist.
+- [`plot_evac_time()`](https://el-cordero.github.io/evacpath/reference/plot_evac_time.md)
+  now draws rounded time classes instead of a legend of raw values, and
+  both plot helpers use the package colours (safety exits in green).
+- Added runnable examples for
+  [`evac_result_summary()`](https://el-cordero.github.io/evacpath/reference/evac_result_summary.md),
+  [`check_evac_inputs()`](https://el-cordero.github.io/evacpath/reference/check_evac_inputs.md),
+  [`evac_scenario_summary()`](https://el-cordero.github.io/evacpath/reference/evac_scenario_summary.md),
+  the example-data helpers and the plot helpers; replaced an example
+  that did not parse.
+- Rebuilt the pkgdown site: new home page, function reference grouped by
+  task, guides grouped by purpose, and redrawn example figures. The site
+  now builds to `docs/`.
+- Reduced the source package from 5.05 MB to 4.18 MB (smaller logo,
+  losslessly recompressed example DEM, build exclusions for local
+  folders).
 - Added CRAN installation instructions, the canonical CRAN package page,
   the CRAN package DOI, and a stable public logo URL to the README.
 - Added `lcp_cost_function`, `lcp_neighbours`, `lcp_crit_slope`,
