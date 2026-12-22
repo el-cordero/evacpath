@@ -6,7 +6,7 @@
 <a class="ep-btn" href="articles/tsunami-workflow.html">Tsunami workflow</a>
 <a class="ep-btn" href="reference/index.html">Browse functions</a>
 </div>
-<p class="ep-install">Install from CRAN with <code>install.packages(&quot;evacpath&quot;)</code></p>
+<p class="ep-install">Install the development version, which this site documents, with <code>remotes::install_github(&quot;el-cordero/evacpath&quot;)</code>. Version 0.2.0 reaches CRAN in January 2027.</p>
 <figure class="ep-map">
 <img src="reference/figures/pkgdown-example-time.png" alt="Map of a coastal town colored by modeled walking time to the nearest safety exit, from under 5 minutes near exits to over 20 minutes in the far west.">
 <figcaption>Modeled walking time to safety for the packaged example, at 1.22 m/s. Green points are road exits from the hazard zone.</figcaption>
@@ -29,7 +29,7 @@ function, so you can inspect or replace it.
 ## Try it on the packaged example
 
 ```r
-install.packages("evacpath")
+remotes::install_github("el-cordero/evacpath")
 library(evacpath)
 
 result <- evacpath_example_result(max_origins = 40, max_destinations = 12)

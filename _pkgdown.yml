@@ -33,7 +33,25 @@ home:
     Estimate how long it takes to walk out of a tsunami or flood hazard zone,
     along real roads, with least-cost routing over terrain.
   sidebar:
-    structure: [links, license, citation, authors, dev]
+    structure: [versions, links, license, citation, authors]
+    components:
+      versions:
+        title: Versions
+        text: |
+          [![CRAN release](https://www.r-pkg.org/badges/version/evacpath)](https://CRAN.R-project.org/package=evacpath)
+          [![Development version](https://img.shields.io/github/r-package/v/el-cordero/evacpath?label=development)](https://github.com/el-cordero/evacpath)
+
+          The development version has the 0.2.0 routing fixes and is the one
+          this site documents. It goes to CRAN when submissions reopen in
+          January 2027.
+
+          ```r
+          # development version (recommended)
+          remotes::install_github("el-cordero/evacpath")
+
+          # CRAN release
+          install.packages("evacpath")
+          ```
 
 navbar:
   bg: primary
