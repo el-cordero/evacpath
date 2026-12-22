@@ -12,7 +12,7 @@ vignette: >
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE, purl = FALSE)
 time_summary <- utils::read.csv(system.file(
   "extdata/pkgdown-example-time-summary.csv", package = "evacpath"
-))
+), colClasses = "character")
 checklist <- data.frame(
   item = c(
     "Hazard or inundation input", "Road or pathway input", "DEM or elevation input",

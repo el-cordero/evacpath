@@ -25,10 +25,6 @@ jobs:
           extra-packages: any::pkgdown
       - name: Clean generated site output
         run: Rscript -e 'pkgdown::clean_site(force = TRUE)'
-      - name: Restore local favicon assets
-        run: |
-          git checkout -- pkgdown/favicon
-          cp _pkgdown.yml pkgdown/pkgdown.yml
       - name: Build pkgdown site
         run: Rscript -e 'pkgdown::build_site(new_process = FALSE, install = TRUE)'
       - name: Configure deployment git author

@@ -67,7 +67,7 @@ knitr::kable(
 )
 ```
 
-Treat scenario outputs as sensitivity analysis. A slower walking speed changes
-time conversion; conductance and neighbourhood settings can change modeled route
-geometry as well as distance. A scenario with incomplete outputs is retained
+Treat scenario outputs as sensitivity analysis. A slower walking speed scales
+every modeled time; conductance and neighbourhood settings can change the route
+as well as its time. A scenario with incomplete outputs is retained
 with missing summary values rather than discarding the whole comparison.

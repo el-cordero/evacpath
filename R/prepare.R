@@ -115,7 +115,8 @@ clean_roads <- function(roads, exclude = NULL, target_crs = NULL) {
 #' @param hazard_zone Hazard/inundation zone as a `SpatRaster`, `SpatVector`, or file path.
 #' @param roads Road/pathway network as a `SpatVector` or file path.
 #' @param dem Elevation raster as a `SpatRaster` or file path.
-#' @param target_crs Optional projected CRS in meters.
+#' @param target_crs Optional projected CRS in meters. Inputs must end up in one
+#'   projected CRS in meters; supply `target_crs` when they do not.
 #' @param hazard_as_polygon Logical. Convert raster hazard zones to polygons.
 #' @param dissolve_hazard Logical. Dissolve hazard polygon pieces.
 #' @param road_exclude Optional road exclusion list passed to `clean_roads()`.
@@ -151,6 +152,11 @@ prepare_evac_inputs <- function(
     roads <- .project_to(roads, target_crs)
     dem <- .project_to(dem, target_crs)
   }
+
+  # Route lengths, buffers and grid sizes are all in map units, so routing is
+  # only meaningful when every input shares one projected CRS in metres.
+  .assert_same_crs(list(hazard_zone = hazard_zone, roads = roads, dem = dem))
+  .assert_projected_metre_crs(dem, "dem")
 
   if (isTRUE(hazard_as_polygon)) {
     hazard_zone <- .as_hazard_polygon(hazard_zone, dissolve = dissolve_hazard)

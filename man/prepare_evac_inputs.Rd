@@ -21,7 +21,8 @@ prepare_evac_inputs(
 
 \item{dem}{Elevation raster as a \code{SpatRaster} or file path.}
 
-\item{target_crs}{Optional projected CRS in meters.}
+\item{target_crs}{Optional projected CRS in meters. Inputs must end up in one
+projected CRS in meters; supply \code{target_crs} when they do not.}
 
 \item{hazard_as_polygon}{Logical. Convert raster hazard zones to polygons.}
 

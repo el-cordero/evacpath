@@ -143,7 +143,11 @@ extract_evac_summary <- function(result, scenario = NULL) {
     if ("type" %in% names(values)) {
       values <- values[values$type != "escape", , drop = FALSE]
     }
-    times <- calc_evac_time(values$distance, walking_speed_mps = walking_speed_mps)
+    times <- if ("time_min" %in% names(values)) {
+      as.numeric(values$time_min)
+    } else {
+      calc_evac_time(values$distance, walking_speed_mps = walking_speed_mps)
+    }
   } else if (!is.null(time_polygons) && "EvacTimeAvg" %in% names(time_polygons)) {
     times <- as.numeric(terra::values(time_polygons)$EvacTimeAvg)
   }
@@ -164,6 +168,7 @@ extract_evac_summary <- function(result, scenario = NULL) {
     pct_over_15_min = if (length(times) > 0L) mean(times > 15) * 100 else NA_real_,
     pct_over_20_min = if (length(times) > 0L) mean(times > 20) * 100 else NA_real_,
     pct_over_30_min = if (length(times) > 0L) mean(times > 30) * 100 else NA_real_,
+    time_method = .format_lcp_value(parameters$time_method),
     lcp_cost_function = .format_lcp_value(parameters$lcp_cost_function),
     lcp_neighbours = .format_lcp_value(parameters$lcp_neighbours),
     walking_speed_mps = walking_speed_mps,

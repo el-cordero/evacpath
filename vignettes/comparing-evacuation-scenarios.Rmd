@@ -60,9 +60,9 @@ roads <- clean_roads(
 
 ## Run a baseline model
 
-`walking_speed_mps` controls conversion from route distance to evacuation time.
-The `lcp_*` arguments control the conductance surface and can change modeled
-route geometry.
+`walking_speed_mps` is the walking speed on level ground; slope speeds the
+walker up or slows them down from it along each route. The `lcp_*` arguments
+control the conductance surface and can change which roads a route follows.
 
 ```{r baseline}
 baseline <- run_evacpath(

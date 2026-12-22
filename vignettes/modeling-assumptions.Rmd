@@ -64,8 +64,33 @@ run_evacpath(
 )
 ```
 
-`walking_speed_mps` converts modeled route distance into time. It should be set
+## How walking time is calculated
+
+For each origin, evacpath finds the least-cost route to every candidate exit
+and keeps the one with the shortest walking time. The time is summed step by
+step along that route: each step is walked at `walking_speed_mps` multiplied by
+the cost function's speed on that step's slope, relative to its speed on level
+ground. With Tobler's hiking function that is about 1.19 times the level speed
+on a gentle 5% descent, 0.70 times on a 10% climb and half on a 20% climb.
+`walking_speed_mps` is therefore the speed on level ground, and should be set
 to the population and planning scenario of interest.
+
+Leaving a tsunami zone usually means walking uphill, so ignoring slope makes
+modeled times systematically too short. Versions of evacpath before 0.2.0 did
+that: they chose the exit with the shortest route and divided its length by the
+walking speed. `time_method = "constant_speed"` reproduces that calculation for
+comparison with earlier results.
+
+Three further rules keep the routing honest:
+
+- Origins that cannot reach any exit are kept, with `reachable = FALSE` and no
+  time, listed in `result$unreachable_origins`, and mapped as having no route.
+- An origin in the same cell as an exit has a time of zero.
+- With 16, 32 or 48 neighbours, a single routing step can span two or more
+  cells. Steps that would jump across a row of untraversable cells, such as
+  from one road to an unconnected parallel road, are removed
+  (`block_gap_jumps = TRUE` in `make_conductance_surface()`). If origins become
+  unreachable, look for gaps in the road data rather than turning this off.
 
 ```{r assumptions-scenarios-figure, echo = FALSE, eval = TRUE, results = "asis"}
 figure_html("pkgdown-example-scenarios.png", "Scenario sensitivity in modeled evacuation time.")

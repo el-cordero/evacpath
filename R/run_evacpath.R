@@ -51,9 +51,15 @@
 #'   This is useful for quick tests in regions where roads intersect the hazard
 #'   boundary many times.
 #' @param seed Random seed used when `max_origins` or `max_destinations` is supplied.
-#' @param walking_speed_mps Walking speed in meters per second.
-#'   This controls conversion of modeled route distances into evacuation times.
-#'   It does not change route geometry.
+#' @param walking_speed_mps Walking speed in meters per second on level ground.
+#'   With `time_method = "slope_adjusted"`, slope speeds the walker up or slows
+#'   them down from this speed along each route.
+#' @param time_method How walking time is calculated and which exit is chosen.
+#'   `"slope_adjusted"` (default) picks the exit with the shortest walking time
+#'   and lets slope change walking speed along the route. `"constant_speed"`
+#'   picks the exit with the shortest route and divides its length by
+#'   `walking_speed_mps`, which reproduces evacpath before 0.2.0. See
+#'   [calc_min_distance_to_safety()].
 #' @param lcp_cost_function Character string or function passed to
 #'   [leastcostpath::create_slope_cs()]. This changes conductance and may change
 #'   route geometry.
@@ -64,6 +70,9 @@
 #'   [leastcostpath::create_slope_cs()].
 #' @param lcp_max_slope Optional numeric maximum traversable slope passed to
 #'   [leastcostpath::create_slope_cs()].
+#' @param lcp_block_gap_jumps Logical passed to [make_conductance_surface()] as
+#'   `block_gap_jumps`. Keep `TRUE` so routes cannot jump between unconnected
+#'   roads; set `FALSE` only to reproduce results from before 0.2.0.
 #' @param lcp_args Named list of additional arguments passed to
 #'   [leastcostpath::create_slope_cs()], such as `exaggeration`. Explicit
 #'   `lcp_*` arguments take precedence over duplicate entries in this list.
@@ -130,14 +139,18 @@ run_evacpath <- function(
   lcp_neighbours = 16,
   lcp_crit_slope = 12,
   lcp_max_slope = NULL,
+  lcp_block_gap_jumps = TRUE,
   lcp_args = list(),
   clip_mode = c("hazard", "road_hazard", "hazard_plus_roads", "none"),
   progress = FALSE,
   progress_every = 1L,
   lcp_check_locations = FALSE,
-  keep_routes = FALSE
+  keep_routes = FALSE,
+  time_method = c("slope_adjusted", "constant_speed")
 ) {
   clip_mode <- match.arg(clip_mode)
+  time_method <- match.arg(time_method)
+  .validate_walking_speed(walking_speed_mps)
   .validate_lcp_settings(
     lcp_cost_function = lcp_cost_function,
     lcp_neighbours = lcp_neighbours,
@@ -260,7 +273,8 @@ run_evacpath <- function(
 
   explicit_lcp_names <- c(
     "lcp_cost_function", "lcp_neighbours", "lcp_crit_slope", "lcp_max_slope",
-    "cost_function", "neighbours", "crit_slope", "max_slope", "x"
+    "cost_function", "neighbours", "crit_slope", "max_slope", "x",
+    "block_gap_jumps", "lcp_block_gap_jumps"
   )
   lcp_args <- lcp_args[setdiff(names(lcp_args), explicit_lcp_names)]
 
@@ -274,7 +288,8 @@ run_evacpath <- function(
         lcp_cost_function = lcp_cost_function,
         lcp_neighbours = lcp_neighbours,
         lcp_crit_slope = lcp_crit_slope,
-        lcp_max_slope = lcp_max_slope
+        lcp_max_slope = lcp_max_slope,
+        block_gap_jumps = lcp_block_gap_jumps
       ),
       lcp_args
     )
@@ -299,18 +314,21 @@ run_evacpath <- function(
     progress = progress,
     progress_every = progress_every,
     check_locations = lcp_check_locations,
-    return_routes = keep_routes
+    return_routes = keep_routes,
+    walking_speed_mps = walking_speed_mps,
+    time_method = time_method
   )
 
   if (isTRUE(keep_routes)) {
     distance_points <- distance_result$distance_points
     routes <- distance_result$routes
-    unreachable_origins <- distance_result$unreachable_origins
   } else {
     distance_points <- distance_result
     routes <- NULL
-    unreachable_origins <- NULL
   }
+  # Unreachable origins are always reported, whether or not routes are kept.
+  dp_values <- terra::values(distance_points)
+  unreachable_origins <- distance_points[dp_values$type == "road" & !dp_values$reachable, ]
 
   clip_area <- make_output_clip_area(
     hazard_zone = hazard_zone,
@@ -346,10 +364,12 @@ run_evacpath <- function(
       max_destinations = max_destinations,
       seed = seed,
       walking_speed_mps = walking_speed_mps,
+      time_method = time_method,
       lcp_cost_function = lcp_cost_function,
       lcp_neighbours = lcp_neighbours,
       lcp_crit_slope = lcp_crit_slope,
       lcp_max_slope = lcp_max_slope,
+      lcp_block_gap_jumps = lcp_block_gap_jumps,
       lcp_args = lcp_args,
       clip_mode = clip_mode,
       progress_every = progress_every,
@@ -389,6 +409,7 @@ run_evacpath <- function(
 #' @param final_road_buffer_m Additional road buffer for output clipping.
 #' @param clip_mode One of `"hazard"`, `"road_hazard"`, `"hazard_plus_roads"`, or `"none"`.
 #' @return A `SpatVector` clip area or `NULL`.
+#' @noRd
 make_output_clip_area <- function(
   hazard_zone,
   roads_buffer,
@@ -434,7 +455,11 @@ print.evacpath_result <- function(x, ...) {
   cat("  - evac_grid\n")
   cat("  - escape_points\n")
   cat("  - road_points\n")
-  cat("  - distance_points\n")
+  cat("  - distance_points (time method: ", .or_null(x$parameters$time_method, "unknown"), ")\n", sep = "")
+  n_unreachable <- if (inherits(x$unreachable_origins, "SpatVector")) nrow(x$unreachable_origins) else 0L
+  if (n_unreachable > 0L) {
+    cat("  - unreachable_origins (", n_unreachable, " origins with no route to an exit)\n", sep = "")
+  }
   if (!is.null(x$routes)) {
     cat("  - routes\n")
   }

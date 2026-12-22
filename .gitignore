@@ -11,9 +11,6 @@
 *.Rcheck/
 Meta/
 doc/
-pkgdown/*
-!pkgdown/favicon/
-!pkgdown/favicon/*
 
 # Vignette/cache outputs
 vignettes/*.html
@@ -80,3 +77,6 @@ figs/
 !inst/extdata/*
 /doc/
 /Meta/
+
+# pkgdown site (built by GitHub Actions)
+docs/

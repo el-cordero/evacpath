@@ -15,7 +15,7 @@ input_summary <- utils::read.csv(system.file(
 ))
 time_summary <- utils::read.csv(system.file(
   "extdata/pkgdown-example-time-summary.csv", package = "evacpath"
-))
+), colClasses = "character")
 scenario_summary <- utils::read.csv(system.file(
   "extdata/pkgdown-example-scenario-summary.csv", package = "evacpath"
 ))
@@ -59,9 +59,10 @@ intersections with the selected escape boundary, not confirmed safe locations.
 figure_html("pkgdown-example-time.png", "Modeled evacuation time to safety.")
 ```
 
-The time surface converts modeled least-cost distance to safety with the chosen
-walking speed. It is sensitive to the elevation surface, road mask,
-escape-point logic, cost function, and routing neighbourhood.
+Each origin's time is the walking time along its fastest route to an exit,
+with the chosen level-ground walking speed adjusted for slope at every step. It
+is sensitive to the elevation surface, road mask, escape-point logic, cost
+function, and routing neighbourhood.
 
 ```{r time-summary, echo = FALSE, eval = TRUE}
 knitr::kable(time_summary, col.names = c("Modeled output", "Example value"))
@@ -73,9 +74,9 @@ knitr::kable(time_summary, col.names = c("Modeled output", "Example value"))
 figure_html("pkgdown-example-scenarios.png", "Scenario sensitivity in modeled evacuation time.")
 ```
 
-The slower-walker scenario changes the time conversion. The conservative-routing
-scenario changes least-cost path settings and may therefore change both modeled
-route geometry and distance.
+The slower-walker scenario lowers the level-ground walking speed, which scales
+every time. The conservative-routing scenario changes least-cost path settings
+and may therefore change both the route and its time.
 
 ```{r scenario-summary, echo = FALSE, eval = TRUE}
 knitr::kable(

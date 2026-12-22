@@ -49,7 +49,7 @@ diagnostic_summary <- utils::read.csv(system.file(
 ))
 time_summary <- utils::read.csv(system.file(
   "extdata/pkgdown-example-time-summary.csv", package = "evacpath"
-))
+), colClasses = "character")
 figure_html <- function(name, alt) {
   path <- system.file("extdata", name, package = "evacpath")
   if (!nzchar(path)) stop("Installed example figure is unavailable.", call. = FALSE)
@@ -684,7 +684,7 @@ plot(distance_points, "distance", add = TRUE)
 
 # Convert Distance to Time
 
-`calc_evac_time()` converts distance to time using a walking speed. The default paper-style value is 1.22 m/s, but local planning scenarios should modify it.
+`calc_min_distance_to_safety()` already reports each origin's walking time along its route, adjusted for slope (`time_min`). `calc_evac_time()` is the simpler constant-speed conversion, shown here for reference: it divides a distance by a walking speed. The default paper-style value is 1.22 m/s, but local planning scenarios should modify it.
 
 ```{r calc-time, eval = run_diagnostics && example_data_available && run_lcp}
 example_distances <- c(0, 100, 500, 1000, 2000)
@@ -700,7 +700,7 @@ data.frame(
 
 # Create Evacuation Polygons
 
-`make_evac_polygons()` converts the distance points to Voronoi polygons, calculates evacuation time, and clips the result to the selected output area. For the broad time grid, the clip area should be the land-only `hazard_zone`.
+`make_evac_polygons()` converts the distance points to Voronoi polygons, gives each polygon its point's routed time, and clips the result to the selected output area. For the broad time grid, the clip area should be the land-only `hazard_zone`.
 
 ```{r make-polygons, eval = run_diagnostics && example_data_available && run_lcp}
 evac_polygons <- make_evac_polygons(
