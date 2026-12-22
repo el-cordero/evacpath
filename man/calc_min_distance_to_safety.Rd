@@ -2,7 +2,7 @@
 % Please edit documentation in R/distance_time_polygons.R
 \name{calc_min_distance_to_safety}
 \alias{calc_min_distance_to_safety}
-\title{Calculate minimum least-cost distance from origins to safety}
+\title{Calculate travel time and distance from origins to the nearest safety exit}
 \usage{
 calc_min_distance_to_safety(
   cs,
@@ -12,7 +12,9 @@ calc_min_distance_to_safety(
   progress = FALSE,
   progress_every = 1L,
   check_locations = FALSE,
-  return_routes = FALSE
+  return_routes = FALSE,
+  walking_speed_mps = 1.22,
+  time_method = c("slope_adjusted", "constant_speed")
 )
 }
 \arguments{
@@ -22,7 +24,8 @@ calc_min_distance_to_safety(
 
 \item{destinations}{Escape/safety destination points.}
 
-\item{include_destinations}{Logical. Add destination points with distance = 0.}
+\item{include_destinations}{Logical. Add destination points with distance
+and time of zero.}
 
 \item{progress}{Logical. Print simple progress messages.}
 
@@ -31,20 +34,44 @@ calc_min_distance_to_safety(
 \item{check_locations}{Logical passed to \code{leastcostpath::create_lcp()}. The default
 is \code{FALSE} for speed after inputs have already been projected and cropped.}
 
-\item{return_routes}{Logical. If \code{TRUE}, return the selected shortest route
-for each reachable origin alongside the distance points. The default is
-\code{FALSE} to preserve the original return type and avoid storing route
-geometries when they are not needed.}
+\item{return_routes}{Logical. If \code{TRUE}, also return the selected route for
+each reachable origin and the unreachable origins.}
+
+\item{walking_speed_mps}{Walking speed in meters per second on level ground.}
+
+\item{time_method}{\code{"slope_adjusted"} (default) or \code{"constant_speed"}. See
+Details.}
 }
 \value{
-A point \code{SpatVector} with columns \code{distance} and \code{type}. When
+A point \code{SpatVector} with one row per origin (\code{type = "road"}) and,
+when \code{include_destinations = TRUE}, one row per exit (\code{type = "escape"}).
+Columns: \code{origin_id}, \code{destination_id} (row of \code{destinations} that was
+chosen), \code{reachable}, \code{distance} (route length in map units), \code{time_min}
+(time from the chosen \code{time_method}), \code{time_constant_min},
+\code{time_slope_adjusted_min}, \code{time_method} and \code{type}. When
 \code{return_routes = TRUE}, returns a list with \code{distance_points}, \code{routes}, and
 \code{unreachable_origins}.
 }
 \description{
-For each origin point, calculates least-cost paths to all candidate safety
-points and stores the shortest finite path distance. Destination points are
-appended to the output with distance equal to zero.
+For each origin, finds the least-cost route over the conductance surface to
+every candidate exit, keeps the best one, and records its length and walking
+time. Every origin appears in the output: origins that cannot reach any exit
+are kept with \code{reachable = FALSE} and no time, and origins that sit on an exit
+get a time of zero.
+}
+\details{
+With \code{time_method = "slope_adjusted"} (the default) the exit with the
+shortest walking time is chosen, and the time accounts for slope: each step
+of the route is walked at \code{walking_speed_mps} multiplied by the cost
+function's speed on that step's slope relative to its speed on level ground.
+For Tobler's hiking function this means about 1.19 times the level speed on a
+gentle 5\% descent, 0.70 times on a 10\% climb and half on a 20\% climb. \code{walking_speed_mps} is
+therefore the speed on level ground.
+
+With \code{time_method = "constant_speed"} the exit with the shortest route
+length is chosen and time is that length divided by \code{walking_speed_mps}, so
+slope only affects which roads a route follows. This reproduces versions of
+evacpath before 0.2.0.
 }
 \examples{
 dem <- terra::rast(nrows = 5, ncols = 5, xmin = 0, xmax = 5, ymin = 0, ymax = 5,

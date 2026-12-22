@@ -8,8 +8,11 @@ write_evac_outputs(
   result,
   output_dir,
   prefix = "evacpath",
-  overwrite = TRUE,
-  include_inputs = FALSE
+  overwrite = FALSE,
+  include_inputs = FALSE,
+  write_manifest = TRUE,
+  write_metadata = TRUE,
+  write_summary = TRUE
 )
 }
 \arguments{
@@ -19,9 +22,16 @@ write_evac_outputs(
 
 \item{prefix}{Filename prefix.}
 
-\item{overwrite}{Logical. Overwrite existing files.}
+\item{overwrite}{Logical. Overwrite existing files. Defaults to \code{FALSE} to
+prevent accidental replacement of a prior modeled output set.}
 
 \item{include_inputs}{Logical. Also write projected input layers.}
+
+\item{write_manifest}{Logical. Write a CSV inventory of outputs.}
+
+\item{write_metadata}{Logical. Write a plain-text reproducibility record.}
+
+\item{write_summary}{Logical. Write the compact result summary as CSV.}
 }
 \value{
 A named character vector of written file paths.

@@ -97,16 +97,12 @@ run_args <- list(
   keep_routes = TRUE
 )
 
-# Individual origin-exit pairs can be disconnected in this small road network.
-# The workflow retains the minimum reachable route for each sampled origin.
-result <- suppressWarnings(do.call(run_evacpath, run_args))
+result <- do.call(run_evacpath, run_args)
 
 road_distances <- terra::values(result$distance_points)
 road_distances <- road_distances[road_distances$type == "road", , drop = FALSE]
-road_times <- calc_evac_time(
-  road_distances$distance,
-  walking_speed_mps = result$parameters$walking_speed_mps
-)
+# Routed, slope-adjusted walking time for each origin that reached an exit.
+road_times <- road_distances$time_min[road_distances$reachable]
 
 input_summary <- data.frame(
   metric = c(
@@ -260,143 +256,104 @@ utils::write.csv(
   row.names = FALSE
 )
 
-local({
-  png(
-    file.path(figure_dir, "pkgdown-example-inputs.png"),
-    width = 1000,
-    height = 567,
-    res = 144
-  )
-  oldpar <- par(no.readonly = TRUE)
-  on.exit({
-    par(oldpar)
-    dev.off()
-  }, add = TRUE)
+# Shared figure style -------------------------------------------------------
+# Colours follow the package logo: navy ink, hazard orange, sea blue and
+# safety green. Exits are always green; hazard is always orange.
+ep <- list(
+  ink = "#14243B", sea = "#1F6FA8", hazard = "#E0631E", safe = "#4E9A2F",
+  rule = "#D6DEE4", paper = "#FFFFFF"
+)
+# Five-minute classes, only as many as the modeled times need.
+time_breaks <- seq(0, max(5, ceiling(max(road_times) / 5) * 5), by = 5)
+time_cols <- grDevices::colorRampPalette(c("#FCE8D2", "#F7BD86", "#EB8A45", "#C4561C", "#7A3314"))(length(time_breaks) - 1)
+dem_cols <- grDevices::colorRampPalette(c("#F4F6F7", "#C9D1D6", "#8E9BA4"))(32)
 
-  par(mar = c(3, 3, 3, 5), mgp = c(1.8, 0.6, 0), las = 1, bg = "white")
-  plot(dem, ext = focus_extent,
-       col = grDevices::gray.colors(24, start = 0.96, end = 0.55), axes = FALSE,
-       main = "Example inputs and candidate safety exits", plg = FALSE)
-  plot(hazard_zone, add = TRUE, col = "#b66a2e99", border = NA)
-  plot(roads, add = TRUE, col = "#2f3433", lwd = 0.55)
-  plot(result$escape_points, add = TRUE, pch = 21, bg = "#a94b4d", col = "white", cex = 0.65)
-  legend(
-    "right",
-    legend = c("Hazard zone", "Roads", "Candidate safety exits"),
-    pch = c(15, NA, 21),
-    pt.bg = c("#b66a2e", NA, "#a94b4d"),
-    col = c("#b66a2e", "#2f3433", "white"),
-    lty = c(NA, 1, NA),
-    lwd = c(NA, 1, NA),
-    pt.cex = c(1, NA, 0.9),
-    bty = "n",
-    cex = 0.78,
-    inset = 0.02
+map_device <- function(name, height = 630) {
+  png(file.path(figure_dir, name), width = 1600, height = height, res = 200, bg = ep$paper)
+}
+legend_below <- function(...) {
+  graphics::legend("bottom", horiz = TRUE, bty = "n", xpd = NA, inset = c(0, -0.165),
+    cex = 0.9, text.col = ep$ink, ...)
+}
+
+local({
+  map_device("pkgdown-example-inputs.png")
+  oldpar <- par(no.readonly = TRUE)
+  on.exit({ par(oldpar); dev.off() }, add = TRUE)
+  par(mar = c(2.2, 0.3, 0.3, 0.3), bg = ep$paper)
+  plot(dem, ext = focus_extent, col = dem_cols, axes = FALSE, legend = FALSE, mar = NA)
+  plot(hazard_zone, add = TRUE, col = paste0(ep$hazard, "8C"), border = NA)
+  plot(roads, add = TRUE, col = ep$ink, lwd = 0.5)
+  plot(result$escape_points, add = TRUE, pch = 21, bg = ep$safe, col = "white", cex = 1.15, lwd = 1.3)
+  legend_below(
+    legend = c("Hazard zone (land)", "Roads and paths", "Candidate safety exits"),
+    pch = c(15, NA, 21), lty = c(NA, 1, NA), lwd = c(NA, 1, NA),
+    col = c(paste0(ep$hazard, "8C"), ep$ink, "white"), pt.bg = c(NA, NA, ep$safe),
+    pt.cex = c(1.6, NA, 1.1)
   )
 })
 
 local({
-  png(
-    file.path(figure_dir, "pkgdown-example-time.png"),
-    width = 1000,
-    height = 567,
-    res = 144
-  )
+  map_device("pkgdown-example-time.png")
   oldpar <- par(no.readonly = TRUE)
-  on.exit({
-    par(oldpar)
-    dev.off()
-  }, add = TRUE)
-
-  par(mar = c(3, 3, 3, 5), mgp = c(1.8, 0.6, 0), las = 1, bg = "white")
-  plot(
-    result$time_grid,
-    "EvacTimeAvg",
-    ext = focus_extent,
-    col = hcl.colors(7, "YlOrRd", rev = TRUE),
-    border = NA,
-    axes = FALSE,
-    main = "Modeled evacuation time to safety",
-    plg = list(title = "Minutes", cex = 0.78, title.cex = 0.84)
+  on.exit({ par(oldpar); dev.off() }, add = TRUE)
+  par(mar = c(2.2, 0.3, 0.3, 0.3), bg = ep$paper)
+  plot(dem, ext = focus_extent, col = "#EEF1F3", axes = FALSE, legend = FALSE, mar = NA)
+  plot(result$time_grid, "EvacTimeAvg", add = TRUE, breaks = time_breaks,
+    col = time_cols, border = NA, legend = FALSE)
+  plot(result$roads, add = TRUE, col = paste0(ep$ink, "73"), lwd = 0.4)
+  plot(result$escape_points, add = TRUE, pch = 21, bg = ep$safe, col = "white", cex = 1.15, lwd = 1.3)
+  legend_below(
+    legend = c(paste0(head(time_breaks, -1), "\u2013", time_breaks[-1], " min"), "Safety exit"),
+    pch = c(rep(15, length(time_cols)), 21), col = c(time_cols, "white"),
+    pt.bg = c(rep(NA, length(time_cols)), ep$safe), pt.cex = c(rep(1.6, length(time_cols)), 1.1)
   )
-  plot(result$roads, add = TRUE, col = "#2f343380", lwd = 0.4)
-  plot(result$escape_points, add = TRUE, pch = 21, bg = "#a94b4d", col = "white", cex = 0.6)
 })
 
 local({
-  png(
-    file.path(figure_dir, "pkgdown-example-scenarios.png"),
-    width = 1000,
-    height = 500,
-    res = 144
-  )
+  png(file.path(figure_dir, "pkgdown-example-scenarios.png"),
+    width = 1600, height = 720, res = 200, bg = ep$paper)
   oldpar <- par(no.readonly = TRUE)
-  on.exit({
-    par(oldpar)
-    dev.off()
-  }, add = TRUE)
-
+  on.exit({ par(oldpar); dev.off() }, add = TRUE)
   metrics <- rbind(
-    median = scenario_summary$median_evac_time,
-    mean = scenario_summary$mean_evac_time,
-    maximum = scenario_summary$max_evac_time
+    Median = scenario_summary$median_evac_time,
+    Mean = scenario_summary$mean_evac_time,
+    Maximum = scenario_summary$max_evac_time
   )
-  par(mar = c(7, 4, 3, 1), mgp = c(2.2, 0.7, 0), las = 1, bg = "white")
-  barplot(
-    metrics,
-    beside = TRUE,
-    col = c("#465a5a", "#b66a2e", "#a94b4d"),
-    border = NA,
-    names.arg = gsub("_", "\n", scenario_summary$scenario),
-    ylab = "Modeled time (minutes)",
-    main = "Scenario sensitivity in modeled evacuation time"
-  )
-  legend(
-    "topleft",
-    legend = c("Median", "Mean", "Maximum"),
-    fill = c("#465a5a", "#b66a2e", "#a94b4d"),
-    border = NA,
-    bty = "n",
-    cex = 0.82
-  )
+  labels <- c(
+    baseline = "Baseline\n1.22 m/s, 16 neighbours",
+    slow_walkers = "Slower walkers\n0.75 m/s",
+    conservative_routing = "Conservative routing\n8 neighbours, 30% max slope"
+  )[scenario_summary$scenario]
+  par(mar = c(3.4, 4, 1.2, 0.5), mgp = c(2.4, 0.6, 0), las = 1, bg = ep$paper,
+    col.axis = ep$ink, col.lab = ep$ink, fg = ep$rule, cex.axis = 0.8)
+  bars <- barplot(metrics, beside = TRUE, col = c(ep$sea, "#7FA9CC", ep$ink),
+    border = NA, names.arg = rep("", ncol(metrics)), ylab = "Modeled time (minutes)",
+    ylim = c(0, max(metrics, na.rm = TRUE) * 1.15))
+  graphics::abline(h = pretty(c(0, max(metrics, na.rm = TRUE))), col = ep$rule, lwd = 0.6)
+  barplot(metrics, beside = TRUE, col = c(ep$sea, "#7FA9CC", ep$ink), border = NA,
+    names.arg = rep("", ncol(metrics)), add = TRUE, axes = FALSE)
+  graphics::mtext(labels, side = 1, at = colMeans(bars), line = 1.7, cex = 0.72, col = ep$ink)
+  graphics::legend("topleft", legend = rownames(metrics), fill = c(ep$sea, "#7FA9CC", ep$ink),
+    border = NA, bty = "n", cex = 0.75, text.col = ep$ink, horiz = TRUE)
 })
 
 if (!is.null(bottlenecks) && !is.null(bottlenecks$high_density_polygons) &&
     nrow(bottlenecks$high_density_polygons) > 0L) {
   local({
-    png(
-      file.path(figure_dir, "pkgdown-example-corridors.png"),
-      width = 1000,
-      height = 567,
-      res = 144
-    )
+    map_device("pkgdown-example-corridors.png")
     oldpar <- par(no.readonly = TRUE)
-    on.exit({
-      par(oldpar)
-      dev.off()
-    }, add = TRUE)
-
-    par(mar = c(3, 3, 3, 5), mgp = c(1.8, 0.6, 0), las = 1, bg = "white")
-    plot(dem, ext = focus_extent,
-         col = grDevices::gray.colors(24, start = 0.96, end = 0.55), axes = FALSE,
-         main = "Modeled high-use corridors")
-    plot(hazard_zone, add = TRUE, col = "#f1f3f266", border = NA)
-    plot(roads, add = TRUE, col = "#2f343366", lwd = 0.35)
-    plot(terra::vect(result$routes), add = TRUE, col = "#465a5a55", lwd = 0.45)
-    plot(bottlenecks$high_density_polygons, add = TRUE, col = "#b66a2eAA", border = "#b66a2e")
-    plot(result$escape_points, add = TRUE, pch = 21, bg = "#a94b4d", col = "white", cex = 0.55)
-    legend(
-      "right",
-      legend = c("Selected high-density cells", "Modeled routes", "Candidate safety exits"),
-      pch = c(15, NA, 21),
-      pt.bg = c("#b66a2e", NA, "#a94b4d"),
-      col = c("#b66a2e", "#465a5a", "white"),
-      lty = c(NA, 1, NA),
-      lwd = c(NA, 1, NA),
-      pt.cex = c(1, NA, 0.9),
-      bty = "n",
-      cex = 0.75,
-      inset = 0.02
+    on.exit({ par(oldpar); dev.off() }, add = TRUE)
+    par(mar = c(2.2, 0.3, 0.3, 0.3), bg = ep$paper)
+    plot(dem, ext = focus_extent, col = dem_cols, axes = FALSE, legend = FALSE, mar = NA)
+    plot(roads, add = TRUE, col = paste0(ep$ink, "59"), lwd = 0.35)
+    plot(terra::vect(result$routes), add = TRUE, col = paste0(ep$sea, "99"), lwd = 0.9)
+    plot(bottlenecks$high_density_polygons, add = TRUE, col = ep$hazard, border = ep$hazard)
+    plot(result$escape_points, add = TRUE, pch = 21, bg = ep$safe, col = "white", cex = 1.15, lwd = 1.3)
+    legend_below(
+      legend = c("Modeled routes", "Most-used route cells (top 10%)", "Safety exits"),
+      pch = c(NA, 15, 21), lty = c(1, NA, NA), lwd = c(1.5, NA, NA),
+      col = c(ep$sea, ep$hazard, "white"), pt.bg = c(NA, NA, ep$safe), pt.cex = c(NA, 1.6, 1.1)
     )
   })
 }

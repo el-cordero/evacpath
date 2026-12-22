@@ -34,12 +34,14 @@ run_evacpath(
   lcp_neighbours = 16,
   lcp_crit_slope = 12,
   lcp_max_slope = NULL,
+  lcp_block_gap_jumps = TRUE,
   lcp_args = list(),
   clip_mode = c("hazard", "road_hazard", "hazard_plus_roads", "none"),
   progress = FALSE,
   progress_every = 1L,
   lcp_check_locations = FALSE,
-  keep_routes = FALSE
+  keep_routes = FALSE,
+  time_method = c("slope_adjusted", "constant_speed")
 )
 }
 \arguments{
@@ -107,9 +109,9 @@ boundary many times.}
 
 \item{seed}{Random seed used when \code{max_origins} or \code{max_destinations} is supplied.}
 
-\item{walking_speed_mps}{Walking speed in meters per second.
-This controls conversion of modeled route distances into evacuation times.
-It does not change route geometry.}
+\item{walking_speed_mps}{Walking speed in meters per second on level ground.
+With \code{time_method = "slope_adjusted"}, slope speeds the walker up or slows
+them down from this speed along each route.}
 
 \item{lcp_cost_function}{Character string or function passed to
 \code{\link[leastcostpath:create_slope_cs]{leastcostpath::create_slope_cs()}}. This changes conductance and may change
@@ -124,6 +126,10 @@ custom matrix accepted by \code{leastcostpath}.}
 
 \item{lcp_max_slope}{Optional numeric maximum traversable slope passed to
 \code{\link[leastcostpath:create_slope_cs]{leastcostpath::create_slope_cs()}}.}
+
+\item{lcp_block_gap_jumps}{Logical passed to \code{\link[=make_conductance_surface]{make_conductance_surface()}} as
+\code{block_gap_jumps}. Keep \code{TRUE} so routes cannot jump between unconnected
+roads; set \code{FALSE} only to reproduce results from before 0.2.0.}
 
 \item{lcp_args}{Named list of additional arguments passed to
 \code{\link[leastcostpath:create_slope_cs]{leastcostpath::create_slope_cs()}}, such as \code{exaggeration}. Explicit
@@ -144,6 +150,13 @@ Default is \code{FALSE} for speed after projection/cropping checks.}
 \item{keep_routes}{Logical. If \code{TRUE}, retain the selected least-cost route
 for each reachable origin in \code{result$routes}. The default is \code{FALSE} to
 avoid the additional memory cost.}
+
+\item{time_method}{How walking time is calculated and which exit is chosen.
+\code{"slope_adjusted"} (default) picks the exit with the shortest walking time
+and lets slope change walking speed along the route. \code{"constant_speed"}
+picks the exit with the shortest route and divides its length by
+\code{walking_speed_mps}, which reproduces evacpath before 0.2.0. See
+\code{\link[=calc_min_distance_to_safety]{calc_min_distance_to_safety()}}.}
 }
 \value{
 An \code{evacpath_result} list containing spatial outputs and parameters.

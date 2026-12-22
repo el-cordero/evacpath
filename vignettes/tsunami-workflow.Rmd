@@ -12,7 +12,7 @@ vignette: >
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
 time_summary <- utils::read.csv(system.file(
   "extdata/pkgdown-example-time-summary.csv", package = "evacpath"
-))
+), colClasses = "character")
 zone_roles <- data.frame(
   object = c("Land-only hazard zone", "Water-combined escape zone", "Road-aware escape boundary"),
   role = c("Origin and mapped-output area", "Meaningful inland exit context", "Road-preserving exit-detection boundary"),

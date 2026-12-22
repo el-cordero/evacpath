@@ -128,6 +128,12 @@ make_road_origins <- function(
 #'   [leastcostpath::create_slope_cs()].
 #' @param lcp_max_slope Optional numeric maximum slope passed to
 #'   [leastcostpath::create_slope_cs()].
+#' @param block_gap_jumps Logical. With 16, 32 or 48 neighbours, `leastcostpath`
+#'   connects cells two or more cells apart in a single step. Such a step can
+#'   cross a gap of untraversable cells, for example from one road to an
+#'   unconnected parallel road across a canal or a row of buildings. When `TRUE`
+#'   (default), steps whose straight line crosses a row or column of cells that
+#'   are all untraversable are removed. Steps that only clip a corner are kept.
 #' @param ... Additional named arguments passed to
 #'   [leastcostpath::create_slope_cs()], such as `exaggeration`.
 #' @return A `leastcostpath` conductance surface object.
@@ -145,6 +151,7 @@ make_conductance_surface <- function(
   lcp_neighbours = 16,
   lcp_crit_slope = 12,
   lcp_max_slope = NULL,
+  block_gap_jumps = TRUE,
   ...
 ) {
   if (!is.character(method) || length(method) != 1L || is.na(method) || method != "slope") {
@@ -182,7 +189,7 @@ make_conductance_surface <- function(
   explicit_names <- c("x", "cost_function", "neighbours", "crit_slope", "max_slope")
   extra_args <- extra_args[setdiff(names(extra_args), explicit_names)]
 
-  do.call(
+  cs <- do.call(
     leastcostpath::create_slope_cs,
     c(
       list(
@@ -195,4 +202,70 @@ make_conductance_surface <- function(
       extra_args
     )
   )
+
+  if (isTRUE(block_gap_jumps)) {
+    cs <- .drop_gap_jumps(cs)
+  }
+  cs
+}
+
+# Cells crossed, band by band, by a straight step of (dr, dc) cells between cell
+# centres. The step crosses |major| - 1 intermediate rows (or columns, when the
+# step is wider than it is tall); in each band it overlaps one or two cells of
+# the other axis. Returns one matrix of (row, col) offsets per band.
+.step_bands <- function(dr, dc) {
+  steep <- abs(dr) >= abs(dc)
+  major <- if (steep) dr else dc
+  minor <- if (steep) dc else dr
+  s <- sign(major)
+  lapply(seq_len(abs(major) - 1L), function(k) {
+    lo <- sort(c(s * (k - 0.5), s * (k + 0.5)) * minor / major)
+    cells <- seq(ceiling(lo[1] - 0.5 + 1e-9), floor(lo[2] + 0.5 - 1e-9))
+    if (steep) cbind(s * k, cells) else cbind(cells, s * k)
+  })
+}
+
+# Remove long steps that jump across a band of untraversable cells. A cell is
+# traversable when it has at least one edge in the conductance graph.
+.drop_gap_jumps <- function(cs) {
+  m <- methods::as(cs$conductanceMatrix, "TsparseMatrix")
+  if (length(m@x) == 0L) {
+    return(cs)
+  }
+  nc <- cs$ncol
+  from <- m@i + 1L
+  to <- m@j + 1L
+  r0 <- (from - 1L) %/% nc
+  c0 <- (from - 1L) %% nc
+  dr <- (to - 1L) %/% nc - r0
+  dc <- (to - 1L) %% nc - c0
+  long <- which(pmax(abs(dr), abs(dc)) >= 2L & m@x > 0)
+  if (length(long) == 0L) {
+    return(cs)
+  }
+
+  traversable <- logical(cs$nrow * nc)
+  traversable[unique(c(from[m@x > 0], to[m@x > 0]))] <- TRUE
+
+  drop <- logical(length(m@x))
+  offsets <- unique(data.frame(dr = dr[long], dc = dc[long]))
+  for (k in seq_len(nrow(offsets))) {
+    edges <- long[dr[long] == offsets$dr[k] & dc[long] == offsets$dc[k]]
+    blocked <- logical(length(edges))
+    for (band in .step_bands(offsets$dr[k], offsets$dc[k])) {
+      open <- logical(length(edges))
+      for (b in seq_len(nrow(band))) {
+        cell <- (r0[edges] + band[b, 1]) * nc + (c0[edges] + band[b, 2]) + 1L
+        open <- open | traversable[cell]
+      }
+      blocked <- blocked | !open
+    }
+    drop[edges[blocked]] <- TRUE
+  }
+
+  if (any(drop)) {
+    m@x[drop] <- 0
+    cs$conductanceMatrix <- Matrix::drop0(methods::as(m, "CsparseMatrix"))
+  }
+  cs
 }

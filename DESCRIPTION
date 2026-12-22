@@ -28,6 +28,8 @@ Depends:
 Imports:
     terra,
     leastcostpath,
+    Matrix,
+    methods,
     sf,
     utils
 Suggests:

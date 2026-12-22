@@ -25,3 +25,11 @@
 ^vignettes/\.DS_Store$
 ^cran-comments\.md$
 ^Rplots\.pdf$
+^.*\.Rcheck$
+^\.\.Rcheck$
+^.*\.tar\.gz$
+^plots$
+^docs$
+^paper$
+^Rplots\.pdf$
+^man/figures/readme-example-.*\.png$

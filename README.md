@@ -124,9 +124,12 @@ run_evacpath(
 )
 ```
 
-`walking_speed_mps` controls the conversion from route distance to travel time.
-The `lcp_*` arguments change the conductance surface and can change route
-geometry. Set `keep_routes = TRUE` when you want to retain selected routes for
+`walking_speed_mps` is the walking speed on level ground. Each route is timed
+step by step, with slope speeding the walker up or slowing them down
+(`time_method = "slope_adjusted"`); `time_method = "constant_speed"`
+reproduces the distance-divided-by-speed calculation of earlier versions. The
+`lcp_*` arguments change the conductance surface and can change which roads a
+route follows. Set `keep_routes = TRUE` when you want to retain selected routes for
 bottleneck analysis.
 
 ## Tsunami preprocessing
@@ -243,11 +246,11 @@ inundation <- terra::rast(system.file("extdata/tsunami_inundation_depth.tif", pa
 
 The detailed diagnostic example is available at `vignettes/diagnostic-example.Rmd`. It walks through each major function separately, including tsunami-specific zone preparation, inset cropping of roads used for escape-point detection, road-aware escape-boundary generation, least-cost-path testing, and final time-grid mapping.
 
-The README figures are generated with `terra` plotting code in `inst/scripts/make-readme-figures.R`. The figures use a focused projected window (`x = 669000` to `675000`, `y = 9223000` to `9225000`) so the examples stay readable.
+The README and website figures are generated with `terra` plotting code in `inst/scripts/make-pkgdown-example-outputs.R`. The figures use a focused projected window (`x = 669000` to `675000`, `y = 9223000` to `9225000`) so the examples stay readable.
 
-![Example hazard zone, roads, and escape points](man/figures/readme-example-inputs.png)
+![Example hazard zone, roads, and escape points](man/figures/pkgdown-example-inputs.png)
 
-![Example modeled evacuation time](man/figures/readme-example-time.png)
+![Example modeled evacuation time](man/figures/pkgdown-example-time.png)
 
 For tsunami workflows, the preferred escape-point pattern is:
 

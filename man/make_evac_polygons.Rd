@@ -18,7 +18,8 @@ make_evac_polygons(
 
 \item{clip_area}{Optional polygon used to crop the Voronoi output.}
 
-\item{walking_speed_mps}{Walking speed in meters per second.}
+\item{walking_speed_mps}{Walking speed in meters per second, used only when
+\code{distance_points} has no \code{time_min} column.}
 
 \item{region_name}{Optional region/municipality name stored in the output.}
 
@@ -30,8 +31,12 @@ make_evac_polygons(
 A polygon \code{SpatVector}.
 }
 \description{
-Creates Voronoi polygons from least-cost distance points, converts distance to
-travel time, and optionally clips the output to an inundated road/study mask.
+Creates Voronoi polygons from least-cost distance points and optionally clips
+the output to an inundated road/study mask. Each polygon takes the time of its
+point: the routed \code{time_min} when the points come from
+\code{\link[=calc_min_distance_to_safety]{calc_min_distance_to_safety()}}, otherwise \code{distance} divided by
+\code{walking_speed_mps}. Polygons around origins that could not reach an exit
+have no time (\code{NA}).
 }
 \examples{
 pts <- terra::vect(

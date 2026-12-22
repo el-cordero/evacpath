@@ -15,7 +15,7 @@ input_summary <- utils::read.csv(system.file(
 ))
 time_summary <- utils::read.csv(system.file(
   "extdata/pkgdown-example-time-summary.csv", package = "evacpath"
-))
+), colClasses = "character")
 output_objects <- utils::read.csv(system.file(
   "extdata/pkgdown-example-output-objects.csv", package = "evacpath"
 ))
@@ -29,8 +29,9 @@ figure_html <- function(name, alt) {
 }
 ```
 
-`evacpath` estimates road-constrained pedestrian distance to safety and converts
-that modeled distance into an evacuation-time surface. A practical workflow
+`evacpath` finds the fastest road-constrained walking route from points in a
+hazard zone to the nearest safe exit, accounting for slope, and maps the walking
+time as an evacuation-time surface. A practical workflow
 needs a hazard zone, a road or pathway network, an elevation raster, and a
 projected coordinate reference system (CRS) in meters.
 

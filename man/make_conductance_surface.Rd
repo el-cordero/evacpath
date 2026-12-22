@@ -13,6 +13,7 @@ make_conductance_surface(
   lcp_neighbours = 16,
   lcp_crit_slope = 12,
   lcp_max_slope = NULL,
+  block_gap_jumps = TRUE,
   ...
 )
 }
@@ -37,6 +38,13 @@ custom matrix accepted by \code{leastcostpath}.}
 
 \item{lcp_max_slope}{Optional numeric maximum slope passed to
 \code{\link[leastcostpath:create_slope_cs]{leastcostpath::create_slope_cs()}}.}
+
+\item{block_gap_jumps}{Logical. With 16, 32 or 48 neighbours, \code{leastcostpath}
+connects cells two or more cells apart in a single step. Such a step can
+cross a gap of untraversable cells, for example from one road to an
+unconnected parallel road across a canal or a row of buildings. When \code{TRUE}
+(default), steps whose straight line crosses a row or column of cells that
+are all untraversable are removed. Steps that only clip a corner are kept.}
 
 \item{...}{Additional named arguments passed to
 \code{\link[leastcostpath:create_slope_cs]{leastcostpath::create_slope_cs()}}, such as \code{exaggeration}.}

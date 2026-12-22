@@ -105,7 +105,10 @@ find_escape_points <- function(
   if (!all(c("x", "y") %in% names(coords))) {
     names(coords)[1:2] <- c("x", "y")
   }
-  escape <- terra::vect(coords[, c("x", "y"), drop = FALSE], geom = c("x", "y"), crs = terra::crs(hazard_zone))
+  # A road that runs along the boundary returns every shared vertex; keep each
+  # exit location once so it is not counted, sampled or routed to repeatedly.
+  coords <- unique(coords[, c("x", "y"), drop = FALSE])
+  escape <- terra::vect(coords, geom = c("x", "y"), crs = terra::crs(hazard_zone))
 
   if (!is.null(study_area)) {
     region <- make_region_area(hazard_zone, study_area, buffer_m = region_buffer_m)

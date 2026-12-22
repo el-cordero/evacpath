@@ -57,6 +57,38 @@ read_spatial <- function(x) {
   terra::project(x, target_crs)
 }
 
+.assert_projected_metre_crs <- function(x, name) {
+  crs_text <- tryCatch(terra::crs(x), error = function(e) NA_character_)
+  if (is.na(crs_text) || !nzchar(crs_text)) {
+    stop("`", name, "` is missing a coordinate reference system.", call. = FALSE)
+  }
+  if (terra::is.lonlat(x)) {
+    stop("`", name, "` uses longitude/latitude. Supply `target_crs` with a projected ",
+      "CRS in meters so route lengths are in meters.", call. = FALSE)
+  }
+  units <- tryCatch(tolower(sf::st_crs(crs_text)$units_gdal), error = function(e) NA_character_)
+  if (!is.na(units) && !units %in% c("metre", "meter", "metres", "meters", "m")) {
+    stop("`", name, "` uses ", units, " as map units. Supply `target_crs` with a ",
+      "projected CRS in meters.", call. = FALSE)
+  }
+  invisible(x)
+}
+
+.assert_same_crs <- function(xs) {
+  has_crs <- vapply(xs, function(x) nzchar(terra::crs(x)), logical(1))
+  if (!all(has_crs)) {
+    stop("Missing coordinate reference system: ", paste(names(xs)[!has_crs], collapse = ", "),
+      ".", call. = FALSE)
+  }
+  reference <- xs[[1]]
+  mismatched <- names(xs)[!vapply(xs, function(x) terra::same.crs(reference, x), logical(1))]
+  if (length(mismatched) > 0L) {
+    stop("Spatial inputs must share one CRS. Not matching `", names(xs)[1], "`: ",
+      paste(mismatched, collapse = ", "), ". Supply `target_crs` to project them.", call. = FALSE)
+  }
+  invisible(xs)
+}
+
 .as_hazard_polygon <- function(x, dissolve = TRUE) {
   if (inherits(x, "SpatRaster")) {
     # Assumes non-NA cells represent the hazard area. Users can prepare the
