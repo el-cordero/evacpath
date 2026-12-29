@@ -61,7 +61,7 @@ bottlenecks$high_density_polygons
 ```
 
 ```{r bottlenecks-figure, echo = FALSE, eval = TRUE, results = "asis"}
-figure_html("pkgdown-example-corridors.png", "Modeled high-use corridors from the compact packaged example.")
+figure_html("pkgdown-example-corridors.png", "Modeled routes along each street: colour and line width show how many walk starts route along it.")
 ```
 
 ```{r bottleneck-outputs, echo = FALSE, eval = TRUE}

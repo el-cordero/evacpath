@@ -36,6 +36,7 @@
 * `plot_evac_time()` now draws rounded time classes instead of a legend of raw values, and both plot helpers use the package colours (safety exits in green).
 * Added runnable examples for `evac_result_summary()`, `check_evac_inputs()`, `evac_scenario_summary()`, the example-data helpers and the plot helpers; replaced an example that did not parse.
 * Rebuilt the pkgdown site: new home page, function reference grouped by task, guides grouped by purpose, and redrawn example figures. The site now builds to `docs/`.
+* Redrew the example figures from a run that routes every road origin in the example window to every candidate exit; the earlier figures used 40 origins and a 12-exit sample, which overstated times (median 8.5 vs 6.1 minutes). The figures are now a walking-time map, a three-step diagram of how zones become exits, cumulative curves for the scenario comparison, and a map of how many routes use each street.
 * Reduced the source package from 5.05 MB to 4.18 MB (smaller logo, losslessly recompressed example DEM, build exclusions for local folders).
 * Added CRAN installation instructions, the canonical CRAN package page, the CRAN package DOI, and a stable public logo URL to the README.
 * Added `lcp_cost_function`, `lcp_neighbours`, `lcp_crit_slope`, `lcp_max_slope`, and `lcp_args` controls so `make_conductance_surface()` and `run_evacpath()` expose `leastcostpath` slope-surface assumptions.

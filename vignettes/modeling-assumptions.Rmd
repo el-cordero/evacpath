@@ -93,7 +93,7 @@ Three further rules keep the routing honest:
   unreachable, look for gaps in the road data rather than turning this off.
 
 ```{r assumptions-scenarios-figure, echo = FALSE, eval = TRUE, results = "asis"}
-figure_html("pkgdown-example-scenarios.png", "Scenario sensitivity in modeled evacuation time.")
+figure_html("pkgdown-example-scenarios.png", "Share of walk starts that have reached safety over time, under three scenarios. Points mark each median.")
 ```
 
 The compact packaged run below shows the distinction: slower walking changes
