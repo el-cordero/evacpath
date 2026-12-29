@@ -60,6 +60,12 @@
 - Rebuilt the pkgdown site: new home page, function reference grouped by
   task, guides grouped by purpose, and redrawn example figures. The site
   now builds to `docs/`.
+- Redrew the example figures from a run that routes every road origin in
+  the example window to every candidate exit; the earlier figures used
+  40 origins and a 12-exit sample, which overstated times (median 8.5 vs
+  6.1 minutes). The figures are now a walking-time map, a three-step
+  diagram of how zones become exits, cumulative curves for the scenario
+  comparison, and a map of how many routes use each street.
 - Reduced the source package from 5.05 MB to 4.18 MB (smaller logo,
   losslessly recompressed example DEM, build exclusions for local
   folders).

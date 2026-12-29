@@ -16,12 +16,13 @@ Install the development version, which this site documents, with
 `remotes::install_github("el-cordero/evacpath")`. Version 0.2.0 reaches
 CRAN in January 2027.
 
-![Map of a coastal town colored by modeled walking time to the nearest
-safety exit, from under 5 minutes near exits to over 20 minutes in the
-far west.](reference/figures/pkgdown-example-time.png)
+![Map of a coastal town and its river, colored by modeled walking time
+to safety: pale at the exits, darkening to the longest walks on the
+northwest coast.](reference/figures/pkgdown-example-time.png)
 
-Modeled walking time to safety for the packaged example, at 1.22 m/s.
-Green points are road exits from the hazard zone.
+Modeled walking time to safety for the packaged example: every road
+origin routed to its fastest exit, at 1.22 m/s on level ground. Green
+points are the exits, where roads leave the hazard zone.
 
 ## From hazard zone to safety
 
