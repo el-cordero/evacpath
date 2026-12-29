@@ -8,8 +8,8 @@
 </div>
 <p class="ep-install">Install the development version, which this site documents, with <code>remotes::install_github(&quot;el-cordero/evacpath&quot;)</code>. Version 0.2.0 reaches CRAN in January 2027.</p>
 <figure class="ep-map">
-<img src="reference/figures/pkgdown-example-time.png" alt="Map of a coastal town colored by modeled walking time to the nearest safety exit, from under 5 minutes near exits to over 20 minutes in the far west.">
-<figcaption>Modeled walking time to safety for the packaged example, at 1.22 m/s. Green points are road exits from the hazard zone.</figcaption>
+<img src="reference/figures/pkgdown-example-time.png" alt="Map of a coastal town and its river, colored by modeled walking time to safety: pale at the exits, darkening to the longest walks on the northwest coast.">
+<figcaption>Modeled walking time to safety for the packaged example: every road origin routed to its fastest exit, at 1.22 m/s on level ground. Green points are the exits, where roads leave the hazard zone.</figcaption>
 </figure>
 </section>
 

@@ -39,7 +39,7 @@ evacuation plan or a substitute for local review.
 ## Example inputs
 
 ```{r example-inputs-figure, echo = FALSE, eval = TRUE, results = "asis"}
-figure_html("pkgdown-example-inputs.png", "Example inputs and candidate safety exits.")
+figure_html("pkgdown-example-inputs.png", "From zones to exits, in part of the example: (a) walks start on roads in the land-only hazard zone; (b) the escape edge runs around flooded land and open water together, so never along the shore; (c) candidate safety exits sit where roads cross that edge.")
 ```
 
 ```{r input-summary, echo = FALSE, eval = TRUE}
@@ -71,7 +71,7 @@ knitr::kable(time_summary, col.names = c("Modeled output", "Example value"))
 ## Scenario comparison
 
 ```{r example-scenarios-figure, echo = FALSE, eval = TRUE, results = "asis"}
-figure_html("pkgdown-example-scenarios.png", "Scenario sensitivity in modeled evacuation time.")
+figure_html("pkgdown-example-scenarios.png", "Share of walk starts that have reached safety over time, under three scenarios. Points mark each median.")
 ```
 
 The slower-walker scenario lowers the level-ground walking speed, which scales

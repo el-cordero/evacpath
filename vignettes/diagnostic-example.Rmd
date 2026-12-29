@@ -86,7 +86,7 @@ build and browse. These static results come from the compact packaged run and
 show the kinds of spatial and QA/QC outputs to review before a local rerun.
 
 ```{r diagnostic-inputs-figure, echo = FALSE, results = "asis"}
-figure_html("pkgdown-example-inputs.png", "Example inputs and candidate safety exits.")
+figure_html("pkgdown-example-inputs.png", "From zones to exits, in part of the example: (a) walks start on roads in the land-only hazard zone; (b) the escape edge runs around flooded land and open water together, so never along the shore; (c) candidate safety exits sit where roads cross that edge.")
 ```
 
 ```{r diagnostic-time-figure, echo = FALSE, results = "asis"}

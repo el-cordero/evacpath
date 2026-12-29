@@ -100,7 +100,7 @@ comparison$summary
 ```
 
 ```{r comparison-scenarios-figure, echo = FALSE, eval = TRUE, results = "asis"}
-figure_html("pkgdown-example-scenarios.png", "Scenario sensitivity in modeled evacuation time.")
+figure_html("pkgdown-example-scenarios.png", "Share of walk starts that have reached safety over time, under three scenarios. Points mark each median.")
 ```
 
 ```{r scenario-result, echo = FALSE, eval = TRUE}
@@ -156,5 +156,5 @@ plot(bottlenecks$high_density_polygons, add = TRUE)
 ```
 
 ```{r comparison-corridors-figure, echo = FALSE, eval = TRUE, results = "asis"}
-figure_html("pkgdown-example-corridors.png", "Modeled high-use corridors from the compact packaged example.")
+figure_html("pkgdown-example-corridors.png", "Modeled routes along each street: colour and line width show how many walk starts route along it.")
 ```

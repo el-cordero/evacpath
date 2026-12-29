@@ -63,8 +63,12 @@ zones <- prepare_tsunami_zones(
 )
 ```
 
-The compact run used for the figures and summaries below is clipped to a small
-projected window. It uses 40 sampled road origins and 12 candidate safety exits.
+The run used for the figures and summaries below is clipped to a small
+projected window. It routes all
+`r input_summary$value[input_summary$metric == "Road origins"]` road origins in
+that window to the fastest of
+`r input_summary$value[input_summary$metric == "Candidate safety exits"]`
+candidate safety exits.
 
 ```{r input-summary, echo = FALSE, eval = TRUE}
 knitr::kable(input_summary, col.names = c("Input", "Example value"))

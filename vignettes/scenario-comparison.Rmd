@@ -49,7 +49,7 @@ comparison$summary
 ```
 
 ```{r scenario-comparison-figure, echo = FALSE, eval = TRUE, results = "asis"}
-figure_html("pkgdown-example-scenarios.png", "Scenario sensitivity in modeled evacuation time.")
+figure_html("pkgdown-example-scenarios.png", "Share of walk starts that have reached safety over time, under three scenarios. Points mark each median.")
 ```
 
 The compact packaged example below retains the scenario-level time metrics and

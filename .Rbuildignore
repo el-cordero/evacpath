@@ -33,3 +33,4 @@
 ^paper$
 ^Rplots\.pdf$
 ^man/figures/readme-example-.*\.png$
+^man/figures/pkgdown-example-.*\.png$
