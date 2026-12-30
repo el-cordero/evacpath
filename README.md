@@ -191,7 +191,8 @@ comparison$summary
 
 Use `diagnose_evac_model()` to review spatial inputs, `keep_routes = TRUE` in
 `run_evacpath()` when route geometries are needed, and
-`map_evac_bottlenecks()` to identify high-use modeled corridors.
+`map_evac_bottlenecks()` to identify high-use modeled corridors. Pass reviewed
+exits to `run_evacpath()` with `escape_points`.
 
 ## Local development
 

@@ -72,6 +72,10 @@ With \code{time_method = "constant_speed"} the exit with the shortest route
 length is chosen and time is that length divided by \code{walking_speed_mps}, so
 slope only affects which roads a route follows. This reproduces versions of
 evacpath before 0.2.0.
+
+An exit can only be reached if it lies on a walkable cell of \code{cs}. A warning
+counts the exits that do not, which usually means that the elevation data
+stop short of them.
 }
 \examples{
 dem <- terra::rast(nrows = 5, ncols = 5, xmin = 0, xmax = 5, ymin = 0, ymax = 5,

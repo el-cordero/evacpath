@@ -116,3 +116,29 @@ Use `result$evac_polygons`, `result$distance_points`, `result$time_grid`, and
 `result$escape_points` for the mapped and point outputs. Run
 `diagnose_evac_model()` before interpreting a result to make coordinate-system,
 geometry, extent, and reachability checks explicit.
+
+## Review the exits
+
+Exits are found where roads cross the edge of the escape zone, so they are
+candidates. Check them against local knowledge, then run the model again with
+the ones you keep:
+
+```{r review-exits}
+exits <- result$escape_points
+exits <- exits[-c(3, 8), ] # for example, two that are not safe to use
+
+reviewed <- run_evacpath(
+  hazard_zone = zones$hazard_zone,
+  escape_zone = zones$escape_zone,
+  roads = roads,
+  dem = zones$dem,
+  target_crs = "EPSG:32748",
+  max_origins = 100,
+  escape_points = exits
+)
+```
+
+`escape_points` also accepts a file of points edited in a GIS. If a warning says
+that exits are not on a walkable cell, look at `result$unusable_escape_points`:
+the elevation raster usually stops just short of them, and needs to extend past
+the hazard zone.

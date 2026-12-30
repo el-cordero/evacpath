@@ -103,6 +103,34 @@ calculate_min_dist <- function(lc_paths_list) {
   invisible(walking_speed_mps)
 }
 
+# TRUE for each exit that lies on a cell a route can enter. Exits outside the
+# surface, or on a cell with no elevation or no walkable neighbour, are FALSE.
+.exit_on_walkable_cell <- function(cs_rast, exits) {
+  if (!terra::same.crs(exits, cs_rast)) {
+    exits <- terra::project(exits, terra::crs(cs_rast))
+  }
+  value <- terra::extract(cs_rast, terra::crds(exits))[[1L]]
+  is.finite(value) & value > 0
+}
+
+.warn_unusable_exits <- function(usable) {
+  if (all(usable)) {
+    return(invisible(usable))
+  }
+  warning(
+    if (any(usable)) {
+      paste0(sum(!usable), " of ", length(usable), " exits cannot be reached")
+    } else {
+      paste0("None of the ", length(usable), " exits can be reached")
+    },
+    " because they are not on a walkable cell. Check that `dem` has values at the ",
+    "exits: an elevation raster clipped to the hazard zone often stops just short ",
+    "of them. Otherwise, the road or exit buffer may be narrower than a cell.",
+    call. = FALSE
+  )
+  invisible(usable)
+}
+
 #' Calculate travel time and distance from origins to the nearest safety exit
 #'
 #' For each origin, finds the least-cost route over the conductance surface to
@@ -123,6 +151,10 @@ calculate_min_dist <- function(lc_paths_list) {
 #' length is chosen and time is that length divided by `walking_speed_mps`, so
 #' slope only affects which roads a route follows. This reproduces versions of
 #' evacpath before 0.2.0.
+#'
+#' An exit can only be reached if it lies on a walkable cell of `cs`. A warning
+#' counts the exits that do not, which usually means that the elevation data
+#' stop short of them.
 #'
 #' @param cs A `leastcostpath` conductance surface.
 #' @param origins Origin points.
@@ -184,6 +216,7 @@ calc_min_distance_to_safety <- function(
   # exit can be reported even after out-of-extent exits are cropped away.
   destinations <- terra::deepcopy(destinations)
   destinations$.evacpath_destination_id <- seq_len(nrow(destinations))
+  all_destinations <- destinations
   destinations <- terra::crop(destinations, cs_rast, ext = TRUE)
 
   .stop_empty(origins, "Origin points")
@@ -199,6 +232,7 @@ calc_min_distance_to_safety <- function(
   dest_cells <- terra::cellFromXY(cs_rast, terra::crds(destinations))
   origin_xy <- terra::crds(origins)
   origin_cells <- terra::cellFromXY(cs_rast, origin_xy)
+  .warn_unusable_exits(.exit_on_walkable_cell(cs_rast, all_destinations))
   level_speed <- .level_ground_speed(cs)
 
   if (isTRUE(progress)) {

@@ -24,6 +24,13 @@
   `run_evacpath(lcp_block_gap_jumps = TRUE)`). On the packaged example 99 of
   400 old routes used such a jump.
 * `find_escape_points()` returns each exit location once.
+* `run_evacpath()` gains `escape_points`, so a run can use exits that were
+  reviewed or edited instead of the ones found automatically.
+* A warning now counts exits that no route can reach because they are not on a
+  walkable cell, and `run_evacpath()` returns them as
+  `result$unusable_escape_points`. This happens when the elevation raster was
+  clipped to the hazard zone and stops just short of the exits. Before, only the
+  origins left without a route were reported.
 * `prepare_evac_inputs()` and `run_evacpath()` now stop when inputs do not share
   one projected CRS in meters, instead of routing in degrees or mixed CRSs.
 * `distance_points` gains `origin_id`, `destination_id`, `reachable`,
