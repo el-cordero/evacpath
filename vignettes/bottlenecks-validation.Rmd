@@ -61,7 +61,7 @@ bottlenecks$high_density_polygons
 ```
 
 ```{r bottlenecks-figure, echo = FALSE, eval = TRUE, results = "asis"}
-figure_html("pkgdown-example-corridors.png", "Modeled routes along each street: colour and line width show how many walk starts route along it.")
+figure_html("pkgdown-example-corridors.png", "Where routes converge. Each walk start sends one route to its fastest exit; darker, thicker streets are used by more of them. White roads are not used.")
 ```
 
 ```{r bottleneck-outputs, echo = FALSE, eval = TRUE}

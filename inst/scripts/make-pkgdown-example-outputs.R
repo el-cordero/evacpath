@@ -589,7 +589,7 @@ fig_png("pkgdown-example-scenarios.png", 7.2, 3.0,
     )
 )
 
-# Figure 4: routes along each street -----------------------------------------
+# Figure 4: where routes converge --------------------------------------------
 # Split every route into its cell-to-cell steps, then count how many routes
 # use each step (undirected, once per route).
 route_xy <- sf::st_coordinates(result$routes)
@@ -632,7 +632,7 @@ fig_png("pkgdown-example-corridors.png", 7.2, map_height(plot_extent),
       guide = guide_legend(order = 3, override.aes = list(colour = ep$key_border, linewidth = 0.3))) +
     scale_colour_gradientn(
       colours = use_pal, trans = "log10", breaks = use_breaks, labels = format(use_breaks),
-      name = "Routes using each street",
+      name = "Number of routes using the street",
       guide = guide_colourbar(title.position = "top", order = 1,
         barwidth = unit(2.4, "in"), barheight = unit(0.08, "in"))
     ) +
