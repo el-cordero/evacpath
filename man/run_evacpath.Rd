@@ -41,7 +41,8 @@ run_evacpath(
   progress_every = 1L,
   lcp_check_locations = FALSE,
   keep_routes = FALSE,
-  time_method = c("slope_adjusted", "constant_speed")
+  time_method = c("slope_adjusted", "constant_speed"),
+  escape_points = NULL
 )
 }
 \arguments{
@@ -157,9 +158,19 @@ and lets slope change walking speed along the route. \code{"constant_speed"}
 picks the exit with the shortest route and divides its length by
 \code{walking_speed_mps}, which reproduces evacpath before 0.2.0. See
 \code{\link[=calc_min_distance_to_safety]{calc_min_distance_to_safety()}}.}
+
+\item{escape_points}{Optional exits to use instead of finding them where roads
+cross the edge of \code{escape_zone}: a point \code{SpatVector} or a vector file path.
+Supply this after reviewing or editing the exits from an earlier run
+(\code{result$escape_points}) or from \code{\link[=find_escape_points]{find_escape_points()}}. Attributes are kept,
+and \code{destination_id} in the outputs is the row in \code{result$escape_points}.
+\code{study_area} and \code{max_destinations} still apply; the settings that only
+affect how exits are found are ignored.}
 }
 \value{
 An \code{evacpath_result} list containing spatial outputs and parameters.
+\code{result$unusable_escape_points} holds exits that no route can reach because
+they are not on a walkable cell, usually where \code{dem} has no values.
 }
 \description{
 This high-level wrapper runs the core \code{evacpath} pipeline: read/project inputs,

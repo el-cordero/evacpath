@@ -104,8 +104,11 @@ test_that("an origin on an exit has zero time", {
 test_that("exit ids refer to the caller's rows after out-of-extent exits are cropped", {
   cs <- routing_cs(routing_line_dem(0, 40, function(x) rep(0, length(x))), lcp_neighbours = 8)
   exits <- rbind(routing_pt(500, 1), routing_pt(39, 1))
-  out <- terra::values(calc_min_distance_to_safety(cs, routing_pt(1, 1), exits,
-    include_destinations = FALSE))
+  expect_warning(
+    out <- terra::values(calc_min_distance_to_safety(cs, routing_pt(1, 1), exits,
+      include_destinations = FALSE)),
+    "1 of 2 exits cannot be reached"
+  )
   expect_equal(out$destination_id, 2L)
 })
 

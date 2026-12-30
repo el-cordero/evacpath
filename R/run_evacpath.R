@@ -87,7 +87,16 @@
 #' @param keep_routes Logical. If `TRUE`, retain the selected least-cost route
 #'   for each reachable origin in `result$routes`. The default is `FALSE` to
 #'   avoid the additional memory cost.
+#' @param escape_points Optional exits to use instead of finding them where roads
+#'   cross the edge of `escape_zone`: a point `SpatVector` or a vector file path.
+#'   Supply this after reviewing or editing the exits from an earlier run
+#'   (`result$escape_points`) or from [find_escape_points()]. Attributes are kept,
+#'   and `destination_id` in the outputs is the row in `result$escape_points`.
+#'   `study_area` and `max_destinations` still apply; the settings that only
+#'   affect how exits are found are ignored.
 #' @return An `evacpath_result` list containing spatial outputs and parameters.
+#'   `result$unusable_escape_points` holds exits that no route can reach because
+#'   they are not on a walkable cell, usually where `dem` has no values.
 #' @examples
 #' dem <- terra::rast(nrows = 7, ncols = 7, xmin = 0, xmax = 7, ymin = 0, ymax = 7,
 #'   vals = 1, crs = "EPSG:3857")
@@ -146,7 +155,8 @@ run_evacpath <- function(
   progress_every = 1L,
   lcp_check_locations = FALSE,
   keep_routes = FALSE,
-  time_method = c("slope_adjusted", "constant_speed")
+  time_method = c("slope_adjusted", "constant_speed"),
+  escape_points = NULL
 ) {
   clip_mode <- match.arg(clip_mode)
   time_method <- match.arg(time_method)
@@ -241,12 +251,22 @@ run_evacpath <- function(
 
   evac_grid <- make_evac_grid(hazard_zone, resolution = grid_resolution)
 
-  escape_points <- find_escape_points(
-    hazard_zone = escape_boundary_zone,
-    roads = roads_for_escape,
-    study_area = study_area,
-    region_buffer_m = region_buffer_m
-  )
+  escape_points_supplied <- !is.null(escape_points)
+  if (escape_points_supplied) {
+    escape_points <- .read_supplied_exits(escape_points, terra::crs(hazard_zone))
+    if (!is.null(study_area)) {
+      region <- make_region_area(escape_boundary_zone, study_area, buffer_m = region_buffer_m)
+      escape_points <- terra::crop(escape_points, region, ext = TRUE)
+      .stop_empty(escape_points, "`escape_points` within `study_area`")
+    }
+  } else {
+    escape_points <- find_escape_points(
+      hazard_zone = escape_boundary_zone,
+      roads = roads_for_escape,
+      study_area = study_area,
+      region_buffer_m = region_buffer_m
+    )
+  }
 
   if (!is.null(max_destinations)) {
     nd <- nrow(escape_points)
@@ -329,6 +349,8 @@ run_evacpath <- function(
   # Unreachable origins are always reported, whether or not routes are kept.
   dp_values <- terra::values(distance_points)
   unreachable_origins <- distance_points[dp_values$type == "road" & !dp_values$reachable, ]
+  exit_usable <- .exit_on_walkable_cell(leastcostpath::rasterise(conductance), escape_points)
+  unusable_escape_points <- escape_points[!exit_usable, ]
 
   clip_area <- make_output_clip_area(
     hazard_zone = hazard_zone,
@@ -374,7 +396,8 @@ run_evacpath <- function(
       clip_mode = clip_mode,
       progress_every = progress_every,
       lcp_check_locations = lcp_check_locations,
-      keep_routes = keep_routes
+      keep_routes = keep_routes,
+      escape_points_supplied = escape_points_supplied
     ),
     hazard_zone = hazard_zone,
     escape_zone = escape_zone,
@@ -385,6 +408,7 @@ run_evacpath <- function(
     study_area = study_area,
     evac_grid = evac_grid,
     escape_points = escape_points,
+    unusable_escape_points = unusable_escape_points,
     road_mask = road_mask_parts$mask,
     roads_buffer = road_mask_parts$roads_buffer,
     escape_buffer = road_mask_parts$escape_buffer,
@@ -400,6 +424,30 @@ run_evacpath <- function(
 
   class(result) <- c("evacpath_result", class(result))
   result
+}
+
+# Read exits supplied by the user and put them in the CRS of the model.
+.read_supplied_exits <- function(x, model_crs) {
+  if (inherits(x, "sf")) {
+    x <- terra::vect(x)
+  }
+  x <- read_spatial(x)
+  if (!inherits(x, "SpatVector") || !identical(terra::geomtype(x), "points")) {
+    stop("`escape_points` must be a point SpatVector or a file of points.", call. = FALSE)
+  }
+  if (is.na(terra::crs(x)) || !nzchar(terra::crs(x))) {
+    stop("`escape_points` is missing a coordinate reference system.", call. = FALSE)
+  }
+  # One row per exit location: split multipoints, drop empty geometries and repeats.
+  x <- terra::disagg(x)
+  xy <- terra::geom(x, df = TRUE)
+  x <- x[unique(xy$geom[is.finite(xy$x) & is.finite(xy$y)]), ]
+  .stop_empty(x, "`escape_points`")
+  x <- x[which(!duplicated(terra::crds(x, df = TRUE))), ]
+  if (!terra::same.crs(x, model_crs)) {
+    x <- terra::project(x, model_crs)
+  }
+  x
 }
 
 #' Make an output clip area for evacuation polygons
@@ -453,7 +501,12 @@ print.evacpath_result <- function(x, ...) {
   cat("  - escape_boundary_zone (road-aware/inset-adjusted boundary used for escape points)\n")
   cat("  - roads_for_escape\n")
   cat("  - evac_grid\n")
-  cat("  - escape_points\n")
+  cat("  - escape_points",
+    if (isTRUE(x$parameters$escape_points_supplied)) " (supplied)" else "", "\n", sep = "")
+  n_unusable <- if (inherits(x$unusable_escape_points, "SpatVector")) nrow(x$unusable_escape_points) else 0L
+  if (n_unusable > 0L) {
+    cat("  - unusable_escape_points (", n_unusable, " exits not on a walkable cell)\n", sep = "")
+  }
   cat("  - road_points\n")
   cat("  - distance_points (time method: ", .or_null(x$parameters$time_method, "unknown"), ")\n", sep = "")
   n_unreachable <- if (inherits(x$unreachable_origins, "SpatVector")) nrow(x$unreachable_origins) else 0L
